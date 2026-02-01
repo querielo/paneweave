@@ -1,0 +1,85 @@
+{
+  "name": "paneweave",
+  "version": "0.0.0",
+  "description": "Reusable React split-pane layout engine with registry-driven panels, typed APIs, and configurable persistence.",
+  "keywords": [
+    "react",
+    "layout",
+    "split-pane",
+    "panels",
+    "zustand"
+  ],
+  "license": "MIT",
+  "author": "Kirill Osipov",
+  "type": "module",
+  "sideEffects": [
+    "./dist/styles.css"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./zustand": {
+      "types": "./dist/zustand.d.ts",
+      "import": "./dist/zustand.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "npm run clean && npm run build:types && npm run build:js && npm run build:css",
+    "build:types": "tsc -p tsconfig.build.json --emitDeclarationOnly",
+    "build:js": "esbuild src/index.ts src/zustand.ts --bundle --format=esm --platform=browser --target=es2020 --minify --tree-shaking=true --external:react --external:react-dom --external:zustand --outdir=dist",
+    "build:css": "esbuild src/styles.css --minify --outfile=dist/styles.css",
+    "clean": "rm -rf dist",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "deploy": "npm run deploy:npm",
+    "deploy:dry": "npm run deploy:npm:dry",
+    "deploy:npm": "npm run test && npm publish",
+    "deploy:npm:dry": "npm run test && npm publish --dry-run"
+  },
+  "x-docs": {
+    "readme": "./README.md",
+    "usage": "See the Consumer Example section in README.md"
+  },
+  "x-consumer-example": {
+    "imports": [
+      "import { PaneweaveLayout } from 'paneweave'",
+      "import { createLayoutStore } from 'paneweave/zustand'",
+      "import 'paneweave/styles.css'"
+    ],
+    "steps": [
+      "Create a layout store with createLayoutStore({ initialLayout, persistence })",
+      "Register your panels with ids, labels, and render functions",
+      "Render <PaneweaveLayout store={store} panelDefinitions={panelDefinitions} panelContext={context} />"
+    ]
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zustand": "^5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "zustand": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "esbuild": "^0.25.9",
+    "jsdom": "^26.1.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "typescript": "~5.9.3",
+    "zustand": "^5.0.12"
+  }
+}
