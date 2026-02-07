@@ -1,6 +1,6 @@
 # paneweave
 
-Reusable React split-pane layout package for applications that need persistent, nested panel layouts without baking app-specific content into the layout engine.
+Reusable React split-pane layout toolkit for applications that need persistent, nested panel layouts without baking app-specific content into the layout engine.
 
 ## What It Provides
 
