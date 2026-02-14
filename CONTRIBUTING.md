@@ -1,6 +1,6 @@
 # Contributing to paneweave
 
-Thanks for contributing.
+Thanks for contributing to paneweave.
 
 ## Local Setup
 
