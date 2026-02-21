@@ -5,6 +5,7 @@ export type {
   LayoutSplit,
   PanelDefinition,
   PanelRenderArgs,
+  
   SplitDirection,
   SplitResult,
 } from './types.js'
