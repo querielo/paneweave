@@ -1,4 +1,14 @@
-export { createLayoutStore } from './zustand.js'
+export { PaneweaveLayout } from './components/PaneweaveLayout.js'
+export { createPaneweaveDomClassNames } from './domClassNames.js'
+export type {
+  PaneweaveDomClassNames,
+  PaneweaveDomClassOptions,
+} from './domClassNames.js'
+export type {
+  CreateLayoutStoreOptions,
+  LayoutStore,
+  LayoutStoreState,
+} from './store.js'
 export type {
   LayoutLeaf,
   LayoutNode,
@@ -6,7 +16,6 @@ export type {
   LayoutSplit,
   PanelDefinition,
   PanelRenderArgs,
-  
   SplitDirection,
   SplitResult,
 } from './types.js'
