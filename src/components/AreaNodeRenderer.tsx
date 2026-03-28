@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { PaneweaveDomClassNames } from '../domClassNames.js'
+import type { PaneweaveDomClassNames } from '../classNames.js'
 import type { LayoutStore } from '../store.js'
 import type { LayoutNode, PanelDefinition } from '../types.js'
 import { AreaView } from './AreaView.js'

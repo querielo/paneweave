@@ -1,6 +1,6 @@
 import { useCallback, useRef } from 'react'
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react'
-import type { PaneweaveDomClassNames } from '../domClassNames.js'
+import type { PaneweaveDomClassNames } from '../classNames.js'
 import type { LayoutStore } from '../store.js'
 import type { LayoutNode, LayoutSplit } from '../types.js'
 import { findPerpendicularHandle } from '../findPerpendicularHandle.js'

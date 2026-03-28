@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { getDraggedAreaId, getDropZone, setDraggedAreaId, type DropZone } from '../dragState.js'
-import type { PaneweaveDomClassNames } from '../domClassNames.js'
+import type { PaneweaveDomClassNames } from '../classNames.js'
 import { MIN_AREA_PX } from '../layoutConstants.js'
 import type { LayoutStore } from '../store.js'
 import type { LayoutLeaf, LayoutNode, PanelDefinition, SplitDirection } from '../types.js'

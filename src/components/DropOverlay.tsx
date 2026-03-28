@@ -1,5 +1,5 @@
 import type { DropZone } from '../dragState.js'
-import type { PaneweaveDomClassNames } from '../domClassNames.js'
+import type { PaneweaveDomClassNames } from '../classNames.js'
 
 /**
  * Absolute-positioned overlay rendered inside a panel area during a drag-over.
