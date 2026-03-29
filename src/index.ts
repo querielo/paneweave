@@ -1,9 +1,9 @@
 export { PaneweaveLayout } from './components/PaneweaveLayout.js'
-export { createPaneweaveDomClassNames } from ../classNames.js'
+export { createPaneweaveDomClassNames } from ../domClassNames.js'
 export type {
   PaneweaveDomClassNames,
   PaneweaveDomClassOptions,
-} from ../classNames.js'
+} from ../domClassNames.js'
 export type {
   CreateLayoutStoreOptions,
   LayoutStore,

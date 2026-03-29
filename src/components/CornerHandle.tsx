@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
-import type { PaneweaveDomClassNames } from '../classNames.js'
+import type { PaneweaveDomClassNames } from '../domClassNames.js'
 import { findRightResizeSplit, findSplitNode, findTopResizeSplit, type LayoutStore } from '../store.js'
 import type { SplitDirection } from '../types.js'
 import { MIN_CREATED_AREA_PX, MIN_DRAG } from '../layoutConstants.js'

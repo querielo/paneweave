@@ -3,7 +3,7 @@ import {
   createPaneweaveDomClassNames,
   type PaneweaveDomClassNames,
   type PaneweaveDomClassOptions,
-} from '../classNames.js'
+} from '../domClassNames.js'
 import type { LayoutStore } from '../store.js'
 import type { PanelDefinition } from '../types.js'
 import { AreaNodeRenderer } from './AreaNodeRenderer.js'
