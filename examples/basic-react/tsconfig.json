@@ -19,7 +19,11 @@
     "paths": {
       "paneweave": ["../../src/index.ts"],
       "paneweave/zustand": ["../../src/zustand.ts"],
-      "paneweave/styles.css": ["../../src/styles.css"]
+      "paneweave/styles.css": ["../../src/styles.css"],
+      "react": ["./node_modules/@types/react/index.d.ts"],
+      "react/jsx-runtime": ["./node_modules/@types/react/jsx-runtime.d.ts"],
+      "zustand": ["./node_modules/zustand/index.d.ts"],
+      "zustand/middleware": ["./node_modules/zustand/middleware.d.ts"]
     }
   },
   "include": ["src"]
