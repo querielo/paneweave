@@ -5,11 +5,29 @@ This folder contains standalone sample projects that consume `paneweave`.
 ## Available Examples
 
 - `basic-react`: Minimal Vite + React + TypeScript app that renders a nested `PaneweaveLayout` with panel switching and persisted layout state.
+- `redux-react`: Vite + React + TypeScript app that uses a Redux-backed `LayoutStore` adapter (no `paneweave/zustand` import).
+- `vanilla-react`: Vite + React + TypeScript app that uses a custom `LayoutStore` adapter with React subscriptions only (no Zustand, no Redux).
 
 ## Run an Example
 
 ```bash
 cd examples/basic-react
+npm install
+npm run dev
+```
+
+Redux example:
+
+```bash
+cd examples/redux-react
+npm install
+npm run dev
+```
+
+Vanilla example:
+
+```bash
+cd examples/vanilla-react
 npm install
 npm run dev
 ```
