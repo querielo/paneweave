@@ -14,6 +14,18 @@ export type CreateVanillaLayoutStoreOptions<TPanelId extends string> = {
   storage?: Storage
 }
 
+function clamp01(value: number): number {
+  return Math.max(0, Math.min(1, value))
+}
+
+function getDefaultStorage(): Storage | undefined {
+  try {
+    return globalThis.localStorage
+  } catch {
+    return undefined
+  }
+}
+
 function genId(): string {
   return crypto.randomUUID()
 }
@@ -85,17 +97,20 @@ function readPersistedLayout<TPanelId extends string>(
 export function createVanillaLayoutStore<TPanelId extends string>({
   initialLayout,
   persistenceKey,
-  storage = globalThis.localStorage,
+  storage,
 }: CreateVanillaLayoutStoreOptions<TPanelId>): LayoutStore<TPanelId> {
+  const effectiveStorage = storage ?? getDefaultStorage()
   const listeners = new Set<() => void>()
   let layout: LayoutNode<TPanelId> = persistenceKey
-    ? (readPersistedLayout<TPanelId>(storage, persistenceKey) ?? initialLayout)
+    ? (effectiveStorage ? readPersistedLayout<TPanelId>(effectiveStorage, persistenceKey) : null) ??
+      initialLayout
     : initialLayout
+  let cachedSnapshot: LayoutStoreState<TPanelId> | null = null
 
   const persist = (): void => {
-    if (!persistenceKey) return
+    if (!persistenceKey || !effectiveStorage) return
     try {
-      storage.setItem(persistenceKey, JSON.stringify(layout))
+      effectiveStorage.setItem(persistenceKey, JSON.stringify(layout))
     } catch {
       // best effort persistence
     }
@@ -107,6 +122,7 @@ export function createVanillaLayoutStore<TPanelId extends string>({
 
   const setLayout = (next: LayoutNode<TPanelId>): void => {
     layout = next
+    cachedSnapshot = null
     persist()
     notify()
   }
@@ -140,7 +156,7 @@ export function createVanillaLayoutStore<TPanelId extends string>({
           type: 'split',
           id: splitId,
           direction,
-          ratio: Math.max(0, Math.min(1, initialRatio)),
+          ratio: clamp01(initialRatio),
           first: insertBefore ? newLeaf : node,
           second: insertBefore ? node : newLeaf,
         }
@@ -166,9 +182,7 @@ export function createVanillaLayoutStore<TPanelId extends string>({
     resizeSplit(splitId, ratio) {
       setLayout(
         updateNode(layout, splitId, (node) =>
-          node.type === 'split'
-            ? { ...node, ratio: Math.max(0, Math.min(1, ratio)) }
-            : node,
+          node.type === 'split' ? { ...node, ratio: clamp01(ratio) } : node,
         ),
       )
     },
@@ -211,7 +225,10 @@ export function createVanillaLayoutStore<TPanelId extends string>({
     },
   }
 
-  const snapshot = (): LayoutStoreState<TPanelId> => ({ layout, ...actions })
+  const snapshot = (): LayoutStoreState<TPanelId> => {
+    if (!cachedSnapshot) cachedSnapshot = { layout, ...actions }
+    return cachedSnapshot
+  }
 
   const subscribe = (listener: () => void): (() => void) => {
     listeners.add(listener)
@@ -223,8 +240,8 @@ export function createVanillaLayoutStore<TPanelId extends string>({
   const useLayoutStore = (<TSelected,>(
     selector: (state: LayoutStoreState<TPanelId>) => TSelected,
   ): TSelected => {
-    useSyncExternalStore(subscribe, snapshot, snapshot)
-    return selector(snapshot())
+    const state = useSyncExternalStore(subscribe, snapshot, snapshot)
+    return selector(state)
   }) as LayoutStore<TPanelId>
 
   useLayoutStore.getState = () => snapshot()
