@@ -2,6 +2,12 @@
 
 Reusable React split-pane layout package for applications that need persistent, nested panel layouts without baking app-specific content into the layout engine.
 
+<video src="https://github.com/user-attachments/assets/35276507-bf6d-4e7c-a278-2b3e428f5bdb
+" controls height="300"></video>
+
+
+
+
 ## What It Provides
 
 - Recursive split-tree layout model
