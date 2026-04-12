@@ -4,3 +4,4 @@ dist/
 examples/zustand-react/node_modules/
 examples/zustand-react/dist/
 examples/zustand-react/*.tsbuildinfo
+.npmrc
