@@ -94,7 +94,7 @@ export function ExampleApp() {
 }
 ```
 
-## Redux Example (Without Zustand)
+## Redux Example
 
 You can use paneweave with Redux by creating a small adapter that matches the `LayoutStore` contract.
 
@@ -296,9 +296,9 @@ const classes = createPaneweaveDomClassNames({
 
 Standalone example projects live in `examples/`.
 
-- `examples/zustand-react`: Vite + React + TypeScript sample that consumes the library source and demonstrates persisted nested layouts.
-- `examples/redux-react`: Vite + React + TypeScript sample that uses a Redux-backed store adapter instead of `paneweave/zustand`.
-- `examples/vanilla-react`: Vite + React + TypeScript sample that uses a custom store adapter with no external state library.
+- `examples/zustand-react`: Vite + React + TypeScript sample that consumes the library source and demonstrates persisted nested layouts. Demo: [https://panoweave-zustand.vercel.app](https://panoweave-zustand.vercel.app)
+- `examples/redux-react`: Vite + React + TypeScript sample that uses a Redux-backed store adapter instead of `paneweave/zustand`. Demo: [https://panoweave-zustand.vercel.app](https://panoweave-zustand.vercel.app)
+- `examples/vanilla-react`: Vite + React + TypeScript sample that uses a custom store adapter with no external state library. Demo: [https://panoweave-custom-storage.vercel.app](https://panoweave-custom-storage.vercel.app)
 
 Run it with:
 
