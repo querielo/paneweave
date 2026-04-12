@@ -296,14 +296,14 @@ const classes = createPaneweaveDomClassNames({
 
 Standalone example projects live in `examples/`.
 
-- `examples/basic-react`: Vite + React + TypeScript sample that consumes the library source and demonstrates persisted nested layouts.
+- `examples/zustand-react`: Vite + React + TypeScript sample that consumes the library source and demonstrates persisted nested layouts.
 - `examples/redux-react`: Vite + React + TypeScript sample that uses a Redux-backed store adapter instead of `paneweave/zustand`.
 - `examples/vanilla-react`: Vite + React + TypeScript sample that uses a custom store adapter with no external state library.
 
 Run it with:
 
 ```bash
-cd examples/basic-react
+cd examples/zustand-react
 npm install
 npm run dev
 ```

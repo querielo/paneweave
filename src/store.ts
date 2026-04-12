@@ -1,5 +1,4 @@
-import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
+import { useSyncExternalStore } from 'react'
 import type { LayoutLeaf, LayoutNode, LayoutPersistenceOptions, LayoutSplit, SplitDirection, SplitResult } from './types.js'
 
 /** Full Zustand state shape for a layout store instance. */
@@ -46,12 +45,6 @@ export interface LayoutStore<TPanelId extends string = string> {
       | ((state: LayoutStoreState<TPanelId>) => Partial<LayoutStoreState<TPanelId>> | LayoutStoreState<TPanelId>),
     replace?: boolean,
   ) => void
-}
-
-/** Options accepted by `createLayoutStore`. */
-export interface CreateLayoutStoreOptions<TPanelId extends string = string> {
-  initialLayout: LayoutNode<TPanelId>
-  persistence?: LayoutPersistenceOptions
 }
 
 /** Generates unique ids for split and leaf nodes. */
@@ -158,7 +151,7 @@ function removeNode<TPanelId extends string>(root: LayoutNode<TPanelId>, targetI
  *
  * @param initialLayout - Baseline layout used for initialization and reset.
  */
-function createStateCreator<TPanelId extends string>(initialLayout: LayoutNode<TPanelId>) {
+export function createStateCreator<TPanelId extends string>(initialLayout: LayoutNode<TPanelId>) {
   return (set: (partial: Partial<LayoutStoreState<TPanelId>> | ((state: LayoutStoreState<TPanelId>) => Partial<LayoutStoreState<TPanelId>> | LayoutStoreState<TPanelId>)) => void): LayoutStoreState<TPanelId> => ({
     layout: initialLayout,
 
@@ -267,33 +260,97 @@ function createStateCreator<TPanelId extends string>(initialLayout: LayoutNode<T
   })
 }
 
+/** Options accepted by `createLayoutStore`. */
+export interface CreateLayoutStoreOptions<TPanelId extends string = string> {
+  initialLayout: LayoutNode<TPanelId>
+  persistence?: LayoutPersistenceOptions
+}
+
+function readPersistedLayout<TPanelId extends string>(
+  storage: Storage,
+  key: string,
+): LayoutNode<TPanelId> | null {
+  try {
+    const raw = storage.getItem(key)
+    if (!raw) return null
+    return JSON.parse(raw) as LayoutNode<TPanelId>
+  } catch {
+    return null
+  }
+}
+
 /**
- * Creates a Zustand store that manages the layout tree.
+ * Creates a vanilla store (no external state library) that manages the layout tree.
  *
  * @param options.initialLayout - The default layout tree used on first render and after `resetLayout`.
  * @param options.persistence - Optional storage key and `Storage` implementation for persisting the layout.
- * @returns A bound Zustand store to pass to `<PaneweaveLayout>`.
+ * @returns A store compatible with `<PaneweaveLayout>`.
  */
 export function createLayoutStore<TPanelId extends string>({
   initialLayout,
   persistence,
 }: CreateLayoutStoreOptions<TPanelId>): LayoutStore<TPanelId> {
-  const stateCreator = createStateCreator(initialLayout)
+  const storage = persistence?.storage ?? globalThis.localStorage
+  const listeners = new Set<() => void>()
 
-  if (!persistence) {
-    return create<LayoutStoreState<TPanelId>>()((set) => stateCreator(set)) as unknown as LayoutStore<TPanelId>
+  let layout: LayoutNode<TPanelId> = persistence
+    ? (readPersistedLayout<TPanelId>(storage, persistence.storageKey) ?? initialLayout)
+    : initialLayout
+
+  const persist = (): void => {
+    if (!persistence) return
+    try { storage.setItem(persistence.storageKey, JSON.stringify(layout)) } catch { /* best effort */ }
   }
 
-  return create<LayoutStoreState<TPanelId>>() (
-    persist(
-      (set) => stateCreator(set),
-      {
-        name: persistence.storageKey,
-        storage: createJSONStorage(() => persistence.storage ?? globalThis.localStorage),
-        partialize: (state) => ({ layout: state.layout }),
-      },
-    ),
-  ) as unknown as LayoutStore<TPanelId>
+  const notify = (): void => { listeners.forEach((l) => l()) }
+
+  const stateCreator = createStateCreator<TPanelId>(initialLayout)
+
+  const set = (
+    partial:
+      | Partial<LayoutStoreState<TPanelId>>
+      | ((s: LayoutStoreState<TPanelId>) => Partial<LayoutStoreState<TPanelId>> | LayoutStoreState<TPanelId>),
+  ): void => {
+    const resolved = typeof partial === 'function' ? partial(snapshot()) : partial
+    if (resolved.layout !== undefined) {
+      layout = resolved.layout
+      persist()
+      cachedSnapshot = null
+      notify()
+    }
+  }
+
+  const actions = stateCreator(set)
+
+  let cachedSnapshot: LayoutStoreState<TPanelId> | null = null
+  const snapshot = (): LayoutStoreState<TPanelId> => {
+    if (!cachedSnapshot) cachedSnapshot = { ...actions, layout }
+    return cachedSnapshot
+  }
+
+  const subscribe = (listener: () => void): (() => void) => {
+    listeners.add(listener)
+    return () => { listeners.delete(listener) }
+  }
+
+  const useLayoutStore = (<TSelected,>(
+    selector: (state: LayoutStoreState<TPanelId>) => TSelected,
+  ): TSelected => {
+    useSyncExternalStore(subscribe, snapshot, snapshot)
+    return selector(snapshot())
+  }) as LayoutStore<TPanelId>
+
+  useLayoutStore.getState = () => snapshot()
+  useLayoutStore.setState = (partial, replace = false) => {
+    const resolved = typeof partial === 'function' ? partial(snapshot()) : partial
+    if (replace) {
+      if (resolved.layout) { layout = resolved.layout; persist(); notify() }
+      return
+    }
+    if (resolved.layout) { layout = resolved.layout; persist(); notify() }
+  }
+
+  return useLayoutStore
 }
 
 /**

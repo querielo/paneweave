@@ -19,7 +19,7 @@ If you are an AI agent working in this repo, do this first:
 2. Read `src/store.ts` and `src/types.ts` before changing behavior.
 3. If changing interactions, read all files under `src/components/`.
 4. Run `npm test` after meaningful code changes.
-5. If runtime behavior changed, also run `cd examples/basic-react && npm run build`.
+5. If runtime behavior changed, also run `cd examples/zustand-react && npm run build`.
 
 Use this document's "Task Routing (Where To Edit)" section for task-to-file mapping and common change recipes.
 
@@ -47,15 +47,15 @@ Use this document's "Task Routing (Where To Edit)" section for task-to-file mapp
 - Install deps: `npm install`
 - Build package: `npm run build`
 - Run package tests: `npm test`
-- Verify example consumer: `cd examples/basic-react && npm run build`
+- Verify example consumer: `cd examples/zustand-react && npm run build`
 
 ## Consumer Notes
 
 The example app consumes this library through the `paneweave` import path and a source alias during local development.
 
-- Consumer app path: `examples/basic-react`
-- App entrypoint: `examples/basic-react/src/main.tsx`
-- Example application: `examples/basic-react/src/ExampleApp.tsx`
+- Consumer app path: `examples/zustand-react`
+- App entrypoint: `examples/zustand-react/src/main.tsx`
+- Example application: `examples/zustand-react/src/ExampleApp.tsx`
 
 When changing exported behavior here, confirm the standalone package still builds and the example app still compiles against it.
 

@@ -19,12 +19,12 @@ These instructions apply to the standalone `paneweave` package.
 - Preserve the current CSS contract in `src/styles.css` unless a change is intentional and documented.
 - When changing resize or split behavior, update or add focused tests.
 - Do not hand-edit `dist/`; rebuild instead.
-- If package behavior changes, verify both `npm test` here and `npm run build` in `examples/basic-react`.
+- If package behavior changes, verify both `npm test` here and `npm run build` in `examples/zustand-react`.
 
 ## Validation
 
 - Preferred package validation: `npm test`
-- Preferred consumer validation: `cd examples/basic-react && npm run build`
+- Preferred consumer validation: `cd examples/zustand-react && npm run build`
 
 ## File Map
 

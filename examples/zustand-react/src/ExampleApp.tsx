@@ -3,7 +3,7 @@ import {
   type LayoutNode,
   type PanelDefinition,
 } from 'paneweave'
-import { createLayoutStore } from 'paneweave/zustand'
+import { createLayoutStore } from './zustand'
 import 'paneweave/styles.css'
 
 type PanelId = 'map' | 'inspector' | 'layers' | 'console' | 'nested'
@@ -82,7 +82,7 @@ const initialLayout: LayoutNode<PanelId> = {
 const layoutStore = createLayoutStore({
   initialLayout,
   persistence: {
-    storageKey: 'paneweave-example-basic-react',
+    storageKey: 'paneweave-example-zustand-react',
   },
 })
 
@@ -231,7 +231,7 @@ export function ExampleApp() {
   return (
     <main className="app-shell">
       <header className="app-toolbar">
-        <h1>paneweave basic example</h1>
+        <h1>paneweave zustand example</h1>
         <p>Drag split handles, switch panel types, and refresh to verify persistence.</p>
       </header>
       <section className="layout-host">

@@ -9,6 +9,15 @@ export type {
   LayoutStore,
   LayoutStoreState,
 } from './store.js'
+export {
+  createLayoutStore,
+  createStateCreator,
+  findFirstLeafByPanelId,
+  findRightResizeSplit,
+  findSiblingId,
+  findSplitNode,
+  findTopResizeSplit,
+} from './store.js'
 export type {
   LayoutLeaf,
   LayoutNode,

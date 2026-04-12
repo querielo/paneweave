@@ -6,8 +6,7 @@
     "react",
     "layout",
     "split-pane",
-    "panels",
-    "zustand"
+    "panels"
   ],
   "license": "MIT",
   "author": "Kirill Osipov",
@@ -23,10 +22,6 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./zustand": {
-      "types": "./dist/zustand.d.ts",
-      "import": "./dist/zustand.js"
-    },
     "./styles.css": "./dist/styles.css"
   },
   "files": [
@@ -37,7 +32,7 @@
   "scripts": {
     "build": "npm run clean && npm run build:types && npm run build:js && npm run build:css",
     "build:types": "tsc -p tsconfig.build.json --emitDeclarationOnly",
-    "build:js": "esbuild src/index.ts src/zustand.ts --bundle --format=esm --platform=browser --target=es2020 --minify --tree-shaking=true --external:react --external:react-dom --external:zustand --outdir=dist",
+    "build:js": "esbuild src/index.ts --bundle --format=esm --platform=browser --target=es2020 --minify --tree-shaking=true --external:react --external:react-dom --outdir=dist",
     "build:css": "esbuild src/styles.css --minify --outfile=dist/styles.css",
     "clean": "rm -rf dist",
     "test": "npm run build && node --test tests/*.test.mjs",

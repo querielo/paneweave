@@ -6,7 +6,7 @@ import {
   findRightResizeSplit,
   findSplitNode,
   findTopResizeSplit,
-} from '../dist/zustand.js'
+} from '../dist/index.js'
 
 function createInitialLayout() {
   return {

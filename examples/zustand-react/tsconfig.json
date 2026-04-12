@@ -18,7 +18,6 @@
     "baseUrl": ".",
     "paths": {
       "paneweave": ["../../src/index.ts"],
-      "paneweave/zustand": ["../../src/zustand.ts"],
       "paneweave/styles.css": ["../../src/styles.css"],
       "react": ["./node_modules/@types/react/index.d.ts"],
       "react/jsx-runtime": ["./node_modules/@types/react/jsx-runtime.d.ts"],

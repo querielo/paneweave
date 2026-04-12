@@ -5,7 +5,7 @@ import { JSDOM } from 'jsdom'
 import { createRoot } from 'react-dom/client'
 import { act } from 'react'
 import { PaneweaveLayout } from '../dist/index.js'
-import { createLayoutStore } from '../dist/zustand.js'
+import { createLayoutStore } from '../dist/index.js'
 
 function createPointerEvent(window, type, init = {}) {
   const event = new window.MouseEvent(type, {

@@ -1,6 +1,6 @@
 node_modules/
 dist/
 *.tsbuildinfo
-examples/basic-react/node_modules/
-examples/basic-react/dist/
-examples/basic-react/*.tsbuildinfo
+examples/zustand-react/node_modules/
+examples/zustand-react/dist/
+examples/zustand-react/*.tsbuildinfo

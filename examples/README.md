@@ -4,14 +4,14 @@ This folder contains standalone sample projects that consume `paneweave`.
 
 ## Available Examples
 
-- `basic-react`: Minimal Vite + React + TypeScript app that renders a nested `PaneweaveLayout` with panel switching and persisted layout state.
+- `zustand-react`: Minimal Vite + React + TypeScript app that renders a nested `PaneweaveLayout` with panel switching and persisted layout state.
 - `redux-react`: Vite + React + TypeScript app that uses a Redux-backed `LayoutStore` adapter (no `paneweave/zustand` import).
 - `vanilla-react`: Vite + React + TypeScript app that uses a custom `LayoutStore` adapter with React subscriptions only (no Zustand, no Redux).
 
 ## Run an Example
 
 ```bash
-cd examples/basic-react
+cd examples/zustand-react
 npm install
 npm run dev
 ```
@@ -32,12 +32,12 @@ npm install
 npm run dev
 ```
 
-## Deploy `basic-react` To Vercel
+## Deploy `zustand-react` To Vercel
 
-`examples/basic-react` includes `vercel.json` and can be deployed as a Vite static app.
+`examples/zustand-react` includes `vercel.json` and can be deployed as a Vite static app.
 
 1. Import this repository into Vercel.
-2. Set Root Directory to `examples/basic-react`.
+2. Set Root Directory to `examples/zustand-react`.
 3. Keep default commands from `vercel.json`:
 	- Install: `npm install`
 	- Build: `npm run build`

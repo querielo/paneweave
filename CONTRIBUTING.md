@@ -26,7 +26,7 @@ npm test
 If runtime behavior changed, also validate the example consumer:
 
 ```bash
-cd examples/basic-react
+cd examples/zustand-react
 npm run build
 ```
 
