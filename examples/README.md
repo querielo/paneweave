@@ -8,6 +8,12 @@ This folder contains standalone sample projects that consume `paneweave`.
 - `redux-react`: Vite + React + TypeScript app that uses a Redux-backed `LayoutStore` adapter (no `paneweave/zustand` import).
 - `vanilla-react`: Vite + React + TypeScript app that uses a custom `LayoutStore` adapter with React subscriptions only (no Zustand, no Redux).
 
+## Live Demos
+
+- `vanilla-react`: https://panoweave-custom-storage.vercel.app
+- `zustand-react`: https://panoweave-zustand.vercel.app
+- `redux-react`: https://panoweave-redux.vercel.app
+
 ## Run an Example
 
 ```bash
