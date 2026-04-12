@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-paneweave is a standalone React + TypeScript split-pane layout library extracted from ExpoMap.
+paneweave is a standalone React + TypeScript split-pane layout library.
 
 - Public API entry: `src/index.ts`
 - Main component: `src/components/PaneweaveLayout.tsx`
@@ -19,17 +19,17 @@ If you are an AI agent working in this repo, do this first:
 2. Read `src/store.ts` and `src/types.ts` before changing behavior.
 3. If changing interactions, read all files under `src/components/`.
 4. Run `npm test` after meaningful code changes.
-5. If runtime behavior changed, also run `cd ../ExpoMap && npm run build`.
+5. If runtime behavior changed, also run `cd examples/basic-react && npm run build`.
 
-Use `AI_GUIDE.md` for task-to-file mapping and common change recipes.
+Use this document's "Task Routing (Where To Edit)" section for task-to-file mapping and common change recipes.
 
 ## Working Agreements
 
-- Keep the package app-agnostic; do not add ExpoMap-specific panel logic here.
+- Keep the package app-agnostic; do not add consumer-specific panel logic here.
 - Preserve the public package API exported from `src/index.ts` unless a change is intentional.
 - Avoid editing `dist/` by hand; it is build output.
 - Keep interaction changes covered by tests when modifying resize or corner-handle behavior.
-- Validate both the package tests and the ExpoMap app build if package runtime behavior changes.
+- Validate both the package tests and the example app build if package runtime behavior changes.
 
 ## Task Routing (Where To Edit)
 
@@ -47,17 +47,17 @@ Use `AI_GUIDE.md` for task-to-file mapping and common change recipes.
 - Install deps: `npm install`
 - Build package: `npm run build`
 - Run package tests: `npm test`
-- Verify ExpoMap consumer: `cd ../ExpoMap && npm run build`
+- Verify example consumer: `cd examples/basic-react && npm run build`
 
 ## Consumer Notes
 
-ExpoMap consumes this library through the `paneweave` import path and a source alias during local development.
+The example app consumes this library through the `paneweave` import path and a source alias during local development.
 
-- Consumer app path: `../ExpoMap`
-- App wrapper entrypoint: `../ExpoMap/src/ui/layout/EditorLayout.tsx`
-- App panel registry: `../ExpoMap/src/ui/layout/panelDefinitions.tsx`
+- Consumer app path: `examples/basic-react`
+- App entrypoint: `examples/basic-react/src/main.tsx`
+- Example application: `examples/basic-react/src/ExampleApp.tsx`
 
-When changing exported behavior here, confirm the standalone package still builds and ExpoMap still compiles against it.
+When changing exported behavior here, confirm the standalone package still builds and the example app still compiles against it.
 
 ## Guardrails For AI Edits
 

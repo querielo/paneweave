@@ -23,10 +23,10 @@ Run package validation:
 npm test
 ```
 
-If runtime behavior changed, also validate ExpoMap consumer:
+If runtime behavior changed, also validate the example consumer:
 
 ```bash
-cd ../ExpoMap
+cd examples/basic-react
 npm run build
 ```
 

@@ -94,7 +94,7 @@ export function ExampleApp() {
 }
 ```
 
-## Near-Zero Collision Mode (AI Recipe)
+## Near-Zero Collision Mode
 
 If you host multiple UI libraries on one page and want near-zero class collision risk, use a unique class prefix per app/shell.
 
@@ -150,7 +150,7 @@ npm run dev
 
 ## Contributor Notes
 
-- Agent/contributor quickstart and task routing: `AI_GUIDE.md`
+- Agent/contributor quickstart and task routing: `CLAUDE.md`
 - Repo-level guardrails for coding agents: `CLAUDE.md`
 
 ## API Summary
