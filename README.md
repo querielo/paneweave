@@ -302,9 +302,9 @@ const classes = createPaneweaveDomClassNames({
 
 Standalone example projects live in `examples/`.
 
-- `examples/zustand-react`: Vite + React + TypeScript sample that consumes the library source and demonstrates persisted nested layouts. Demo: [https://panoweave-zustand.vercel.app](https://panoweave-zustand.vercel.app)
-- `examples/redux-react`: Vite + React + TypeScript sample that uses a Redux-backed store adapter instead of `paneweave/zustand`. Demo: [https://panoweave-zustand.vercel.app](https://panoweave-zustand.vercel.app)
-- `examples/vanilla-react`: Vite + React + TypeScript sample that uses a custom store adapter with no external state library. Demo: [https://panoweave-custom-storage.vercel.app](https://panoweave-custom-storage.vercel.app)
+- `examples/zustand-react`: Vite + React + TypeScript sample that consumes the library source and demonstrates persisted nested layouts. Demo: [https://paneweave-zustand.vercel.app](https://paneweave-zustand.vercel.app)
+- `examples/redux-react`: Vite + React + TypeScript sample that uses a Redux-backed store adapter instead of `paneweave/zustand`. Demo: [https://paneweave-redux.vercel.app](https://paneweave-redux.vercel.app)
+- `examples/vanilla-react`: Vite + React + TypeScript sample that uses a custom store adapter with no external state library. Demo: [https://paneweave-vanilla.vercel.app](https://paneweave-vanilla.vercel.app)
 
 Run it with:
 
