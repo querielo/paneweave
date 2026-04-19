@@ -3,10 +3,21 @@ import {
   type LayoutNode,
   type PanelDefinition,
 } from 'paneweave'
+import ReactMarkdown from 'react-markdown'
+import rehypeRaw from 'rehype-raw'
 import { createLayoutStore } from './zustand'
 import 'paneweave/styles.css'
+import readmeMarkdown from '../../../README.md?raw'
+import licenseMarkdown from '../../../LICENSE?raw'
 
-type PanelId = 'map' | 'inspector' | 'layers' | 'console' | 'nested'
+type PanelId =
+  | 'map'
+  | 'inspector'
+  | 'layers'
+  | 'console'
+  | 'nested'
+  | 'documentation'
+  | 'license'
 
 type AppContext = {
   documentName: string
@@ -61,13 +72,13 @@ const initialLayout: LayoutNode<PanelId> = {
   id: 'root',
   direction: 'vertical',
   ratio: 0.72,
-  first: { type: 'leaf', id: 'map-pane', panelId: 'map' },
+  first: { type: 'leaf', id: 'map-pane', panelId: 'documentation' },
   second: {
     type: 'split',
     id: 'right-stack',
     direction: 'horizontal',
     ratio: 0.55,
-    first: { type: 'leaf', id: 'inspector-pane', panelId: 'inspector' },
+    first: { type: 'leaf', id: 'inspector-pane', panelId: 'license' },
     second: {
       type: 'split',
       id: 'lower-right-stack',
@@ -223,6 +234,24 @@ const panelDefinitions: readonly PanelDefinition<PanelId, AppContext>[] = [
         panelDefinitions={nestedPanelDefinitions}
         panelContext={context}
       />
+    ),
+  },
+  {
+    id: 'documentation',
+    label: 'Documentation',
+    render: () => (
+      <div className="panel-content panel-markdown">
+        <ReactMarkdown rehypePlugins={[rehypeRaw]}>{readmeMarkdown}</ReactMarkdown>
+      </div>
+    ),
+  },
+  {
+    id: 'license',
+    label: 'License',
+    render: () => (
+      <div className="panel-content panel-markdown">
+        <ReactMarkdown rehypePlugins={[rehypeRaw]}>{licenseMarkdown}</ReactMarkdown>
+      </div>
     ),
   },
 ]

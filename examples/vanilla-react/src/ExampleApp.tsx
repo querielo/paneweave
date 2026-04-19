@@ -4,9 +4,19 @@ import {
   type PanelDefinition,
 } from 'paneweave'
 import 'paneweave/styles.css'
+import ReactMarkdown from 'react-markdown'
+import rehypeRaw from 'rehype-raw'
 import { createVanillaLayoutStore } from './vanillaLayoutStore'
+import readmeMarkdown from '../../../README.md?raw'
+import licenseMarkdown from '../../../LICENSE?raw'
 
-type PanelId = 'map' | 'inspector' | 'layers' | 'console'
+type PanelId =
+  | 'map'
+  | 'inspector'
+  | 'layers'
+  | 'console'
+  | 'documentation'
+  | 'license'
 
 type AppContext = {
   documentName: string
@@ -17,13 +27,13 @@ const initialLayout: LayoutNode<PanelId> = {
   id: 'root',
   direction: 'vertical',
   ratio: 0.7,
-  first: { type: 'leaf', id: 'map-pane', panelId: 'map' },
+  first: { type: 'leaf', id: 'map-pane', panelId: 'documentation' },
   second: {
     type: 'split',
     id: 'sidebar',
     direction: 'horizontal',
     ratio: 0.55,
-    first: { type: 'leaf', id: 'inspector-pane', panelId: 'inspector' },
+    first: { type: 'leaf', id: 'inspector-pane', panelId: 'license' },
     second: { type: 'leaf', id: 'layers-pane', panelId: 'layers' },
   },
 }
@@ -83,6 +93,24 @@ const panelDefinitions: readonly PanelDefinition<PanelId, AppContext>[] = [
     render: () => (
       <div className="panel-content">
         <pre>[info] vanilla adapter active\n[ok] no external state library used</pre>
+      </div>
+    ),
+  },
+  {
+    id: 'documentation',
+    label: 'Documentation',
+    render: () => (
+      <div className="panel-content panel-markdown">
+        <ReactMarkdown rehypePlugins={[rehypeRaw]}>{readmeMarkdown}</ReactMarkdown>
+      </div>
+    ),
+  },
+  {
+    id: 'license',
+    label: 'License',
+    render: () => (
+      <div className="panel-content panel-markdown">
+        <ReactMarkdown rehypePlugins={[rehypeRaw]}>{licenseMarkdown}</ReactMarkdown>
       </div>
     ),
   },

@@ -83,3 +83,77 @@ body {
 .data-table td {
   color: #c3d0e8;
 }
+
+.panel-markdown {
+  display: block;
+  overflow: auto;
+  line-height: 1.5;
+}
+
+.panel-markdown > * + * {
+  margin-top: 10px;
+}
+
+.panel-markdown h1,
+.panel-markdown h2,
+.panel-markdown h3,
+.panel-markdown h4 {
+  color: #e5ecff;
+  font-weight: 600;
+  margin: 0.6rem 0 0.35rem;
+}
+
+.panel-markdown h1 {
+  font-size: 1rem;
+}
+
+.panel-markdown h2 {
+  font-size: 0.93rem;
+}
+
+.panel-markdown h3,
+.panel-markdown h4 {
+  font-size: 0.86rem;
+}
+
+.panel-markdown p,
+.panel-markdown li,
+.panel-markdown blockquote {
+  color: #c0cbe0;
+  font-size: 0.78rem;
+}
+
+.panel-markdown ul,
+.panel-markdown ol {
+  margin-left: 1rem;
+}
+
+.panel-markdown a {
+  color: #7cb3ff;
+}
+
+.panel-markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  font-size: 0.75rem;
+  background: #141d2f;
+  border: 1px solid #2f3d55;
+  border-radius: 4px;
+  padding: 0.05rem 0.3rem;
+}
+
+.panel-markdown pre {
+  display: block;
+  width: 100%;
+  background: #0f1522;
+  border: 1px solid #2f3d55;
+  border-radius: 8px;
+  padding: 0.65rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.panel-markdown pre code {
+  border: none;
+  background: transparent;
+  padding: 0;
+}

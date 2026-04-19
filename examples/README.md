@@ -10,9 +10,9 @@ This folder contains standalone sample projects that consume `paneweave`.
 
 ## Live Demos
 
-- `vanilla-react`: https://panoweave-custom-storage.vercel.app
-- `zustand-react`: https://panoweave-zustand.vercel.app
-- `redux-react`: https://panoweave-redux.vercel.app
+- `vanilla-react`: https://paneweave-custom-storage.vercel.app
+- `zustand-react`: https://paneweave-zustand.vercel.app
+- `redux-react`: https://paneweave-redux.vercel.app
 
 ## Run an Example
 
