@@ -1,6 +1,6 @@
 {
   "name": "paneweave",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "Reusable React split-pane layout engine with registry-driven panels, typed APIs, and configurable persistence.",
   "keywords": [
     "react",
