@@ -1,11 +1,12 @@
 import { useMemo } from 'react'
+import type { ReactNode } from 'react'
 import {
   createPaneweaveDomClassNames,
   type PaneweaveDomClassNames,
   type PaneweaveDomClassOptions,
 } from '../domClassNames.js'
 import type { LayoutStore } from '../store.js'
-import type { PanelDefinition } from '../types.js'
+import type { CornerHandleIconMap, CornerHandlePosition, CornerHandlePositionConfig, PanelDefinition } from '../types.js'
 import { AreaNodeRenderer } from './AreaNodeRenderer.js'
 
 /** Props for the `<PaneweaveLayout>` component. */
@@ -16,6 +17,9 @@ export interface PaneweaveLayoutProps<TPanelId extends string, TContext> {
   className?: string
   classNamePrefix?: PaneweaveDomClassOptions['classNamePrefix']
   includeDefaultClassNames?: PaneweaveDomClassOptions['includeDefaultClassNames']
+  cornerHandles?: CornerHandlePositionConfig
+  cornerHandleIcon?: ReactNode | ((position: CornerHandlePosition) => ReactNode)
+  cornerHandleIcons?: CornerHandleIconMap
 }
 
 /**
@@ -33,6 +37,9 @@ export function PaneweaveLayout<TPanelId extends string, TContext>({
   className,
   classNamePrefix,
   includeDefaultClassNames,
+  cornerHandles = 'top-right',
+  cornerHandleIcon,
+  cornerHandleIcons,
 }: PaneweaveLayoutProps<TPanelId, TContext>) {
   const layout = store((state) => state.layout)
   const panelMap = useMemo(
@@ -56,6 +63,9 @@ export function PaneweaveLayout<TPanelId extends string, TContext>({
         panelMap={panelMap}
         panelContext={panelContext}
         domClassNames={domClassNames}
+        cornerHandles={cornerHandles}
+        cornerHandleIcon={cornerHandleIcon}
+        cornerHandleIcons={cornerHandleIcons}
       />
     </div>
   )

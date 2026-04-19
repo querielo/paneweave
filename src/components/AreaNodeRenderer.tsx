@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { PaneweaveDomClassNames } from '../domClassNames.js'
 import type { LayoutStore } from '../store.js'
-import type { LayoutNode, PanelDefinition } from '../types.js'
+import type { CornerHandleIconMap, CornerHandlePosition, CornerHandlePositionConfig, LayoutNode, PanelDefinition } from '../types.js'
 import { AreaView } from './AreaView.js'
 import { SplitView } from './SplitView.js'
 
@@ -13,6 +13,9 @@ interface AreaNodeRendererProps<TPanelId extends string, TContext> {
   panelMap: Map<TPanelId, PanelDefinition<TPanelId, TContext>>
   panelContext: TContext
   domClassNames: PaneweaveDomClassNames
+  cornerHandles: CornerHandlePositionConfig
+  cornerHandleIcon?: ReactNode | ((position: CornerHandlePosition) => ReactNode)
+  cornerHandleIcons?: CornerHandleIconMap
 }
 
 /**
@@ -25,6 +28,9 @@ export function AreaNodeRenderer<TPanelId extends string, TContext>({
   panelMap,
   panelContext,
   domClassNames,
+  cornerHandles,
+  cornerHandleIcon,
+  cornerHandleIcons,
 }: AreaNodeRendererProps<TPanelId, TContext>) {
   const renderNode = (nextNode: LayoutNode<TPanelId>): ReactNode => (
     <AreaNodeRenderer
@@ -34,6 +40,9 @@ export function AreaNodeRenderer<TPanelId extends string, TContext>({
       panelMap={panelMap}
       panelContext={panelContext}
       domClassNames={domClassNames}
+      cornerHandles={cornerHandles}
+      cornerHandleIcon={cornerHandleIcon}
+      cornerHandleIcons={cornerHandleIcons}
     />
   )
 
@@ -46,6 +55,9 @@ export function AreaNodeRenderer<TPanelId extends string, TContext>({
         panelMap={panelMap}
         panelContext={panelContext}
         domClassNames={domClassNames}
+        cornerHandles={cornerHandles}
+        cornerHandleIcon={cornerHandleIcon}
+        cornerHandleIcons={cornerHandleIcons}
       />
     )
   }

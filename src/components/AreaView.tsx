@@ -1,11 +1,55 @@
 import { useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { getDraggedAreaId, getDropZone, setDraggedAreaId, type DropZone } from '../dragState.js'
 import type { PaneweaveDomClassNames } from '../domClassNames.js'
 import { MIN_AREA_PX } from '../layoutConstants.js'
 import type { LayoutStore } from '../store.js'
-import type { LayoutLeaf, LayoutNode, PanelDefinition, SplitDirection } from '../types.js'
+import type {
+  CornerHandleIconMap,
+  CornerHandlePosition,
+  CornerHandlePositionConfig,
+  LayoutLeaf,
+  LayoutNode,
+  PanelDefinition,
+  SplitDirection,
+} from '../types.js'
 import { CornerHandle } from './CornerHandle.js'
 import { DropOverlay } from './DropOverlay.js'
+
+const ALL_CORNER_POSITIONS: readonly CornerHandlePosition[] = ['top-left', 'top-right', 'bottom-left', 'bottom-right']
+
+function normalizeCornerHandlePositions(config: CornerHandlePositionConfig): readonly CornerHandlePosition[] {
+  if (config === 'all') {
+    return ALL_CORNER_POSITIONS
+  }
+
+  if (Array.isArray(config)) {
+    const deduped = new Set<CornerHandlePosition>()
+    for (const position of config) {
+      deduped.add(position)
+    }
+    return [...deduped]
+  }
+
+  return [config as CornerHandlePosition]
+}
+
+function resolveCornerHandleIcon(
+  position: CornerHandlePosition,
+  cornerHandleIcon?: ReactNode | ((position: CornerHandlePosition) => ReactNode),
+  cornerHandleIcons?: CornerHandleIconMap,
+): ReactNode {
+  const mapped = cornerHandleIcons?.[position]
+  if (mapped !== undefined) {
+    return mapped
+  }
+
+  if (typeof cornerHandleIcon === 'function') {
+    return cornerHandleIcon(position)
+  }
+
+  return cornerHandleIcon ?? null
+}
 
 /** Maps visual drop zone to split direction and insertion side. */
 function zoneToSplit(zone: DropZone): { direction: SplitDirection; insertBefore: boolean } {
@@ -25,7 +69,7 @@ function containsAreaId<TPanelId extends string>(node: LayoutNode<TPanelId>, are
 }
 
 /**
- * Renders a single leaf panel area: header bar with panel selector, corner drag handle, and panel content.
+ * Renders a single leaf panel area with header controls, corner handles, and panel content.
  */
 export function AreaView<TPanelId extends string, TContext>({
   area,
@@ -34,6 +78,9 @@ export function AreaView<TPanelId extends string, TContext>({
   panelMap,
   panelContext,
   domClassNames,
+  cornerHandles,
+  cornerHandleIcon,
+  cornerHandleIcons,
 }: {
   area: LayoutLeaf<TPanelId>
   store: LayoutStore<TPanelId>
@@ -41,6 +88,9 @@ export function AreaView<TPanelId extends string, TContext>({
   panelMap: Map<TPanelId, PanelDefinition<TPanelId, TContext>>
   panelContext: TContext
   domClassNames: PaneweaveDomClassNames
+  cornerHandles: CornerHandlePositionConfig
+  cornerHandleIcon?: ReactNode | ((position: CornerHandlePosition) => ReactNode)
+  cornerHandleIcons?: CornerHandleIconMap
 }) {
   const setAreaPanel = store((state) => state.setAreaPanel)
   const moveArea = store((state) => state.moveArea)
@@ -52,6 +102,7 @@ export function AreaView<TPanelId extends string, TContext>({
   const areaClassName = panelDefinition?.className
     ? `${domClassNames.areaClassName} ${panelDefinition.className}`
     : domClassNames.areaClassName
+  const cornerHandlePositions = normalizeCornerHandlePositions(cornerHandles)
 
   useEffect(() => {
     if (!selectorOpen) {
@@ -156,12 +207,21 @@ export function AreaView<TPanelId extends string, TContext>({
           )}
         </div>
         <div className={domClassNames.headerSpacerClassName} />
-        <CornerHandle areaId={area.id} store={store} domClassNames={domClassNames} />
       </div>
 
       <div className={domClassNames.contentClassName}>
         {panelDefinition ? panelDefinition.render({ area, context: panelContext }) : null}
       </div>
+      {cornerHandlePositions.map((position) => (
+        <CornerHandle
+          key={`${area.id}-${position}`}
+          areaId={area.id}
+          store={store}
+          domClassNames={domClassNames}
+          position={position}
+          icon={resolveCornerHandleIcon(position, cornerHandleIcon, cornerHandleIcons)}
+        />
+      ))}
       {dropZone && <DropOverlay zone={dropZone} domClassNames={domClassNames} />}
     </section>
   )

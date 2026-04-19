@@ -452,6 +452,58 @@ export function findTopResizeSplit<TPanelId extends string>(root: LayoutNode<TPa
   return null
 }
 
+/**
+ * Returns the id of the vertical split that controls the left edge of `areaId`.
+ *
+ * Used by corner handles positioned on the left side when dragging outward.
+ */
+export function findLeftResizeSplit<TPanelId extends string>(root: LayoutNode<TPanelId>, areaId: string): string | null {
+  if (root.type !== 'split') {
+    return null
+  }
+
+  if (root.direction === 'vertical' && containsArea(root.second, areaId)) {
+    const nested = findLeftResizeSplit(root.second, areaId)
+    return nested ?? root.id
+  }
+
+  if (containsArea(root.first, areaId)) {
+    return findLeftResizeSplit(root.first, areaId)
+  }
+
+  if (containsArea(root.second, areaId)) {
+    return findLeftResizeSplit(root.second, areaId)
+  }
+
+  return null
+}
+
+/**
+ * Returns the id of the horizontal split that controls the bottom edge of `areaId`.
+ *
+ * Used by corner handles positioned on the bottom side when dragging outward.
+ */
+export function findBottomResizeSplit<TPanelId extends string>(root: LayoutNode<TPanelId>, areaId: string): string | null {
+  if (root.type !== 'split') {
+    return null
+  }
+
+  if (root.direction === 'horizontal' && containsArea(root.first, areaId)) {
+    const nested = findBottomResizeSplit(root.first, areaId)
+    return nested ?? root.id
+  }
+
+  if (containsArea(root.first, areaId)) {
+    return findBottomResizeSplit(root.first, areaId)
+  }
+
+  if (containsArea(root.second, areaId)) {
+    return findBottomResizeSplit(root.second, areaId)
+  }
+
+  return null
+}
+
 /** Looks up a split node by id in the layout tree. */
 export function findSplitNode<TPanelId extends string>(root: LayoutNode<TPanelId>, splitId: string): LayoutSplit<TPanelId> | null {
   if (root.type !== 'split') {

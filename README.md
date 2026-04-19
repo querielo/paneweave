@@ -2,8 +2,7 @@
 
 Reusable React split-pane layout package for applications that need persistent, nested panel layouts without baking app-specific content into the layout engine.
 
-<video src="https://github.com/user-attachments/assets/35276507-bf6d-4e7c-a278-2b3e428f5bdb
-" controls height="300"></video>
+<video src="https://github.com/user-attachments/assets/35276507-bf6d-4e7c-a278-2b3e428f5bdb" controls height="300"></video>
 
 
 
@@ -363,3 +362,32 @@ Example per-layout override:
   --pw-accent: #22d3ee;
 }
 ```
+
+## Corner Handle Controls
+
+`PaneweaveLayout` supports configurable corner-handle placement and icon rendering.
+
+- `cornerHandles`: choose one corner, multiple corners, or all corners.
+- `cornerHandleIcon`: provide a React node, or a function that returns a node per corner position.
+- `cornerHandleIcons`: provide a per-corner icon map when each corner needs a different icon.
+
+```tsx
+<PaneweaveLayout
+  store={layoutStore}
+  panelDefinitions={panelDefinitions}
+  panelContext={ctx}
+  cornerHandles="all"
+  cornerHandleIcons={{
+    'top-left': '+',
+    'top-right': 'x',
+    'bottom-left': '\u25cb',
+    'bottom-right': '\u25a1',
+  }}
+/>
+```
+
+`cornerHandles` accepts:
+
+- `'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'`
+- an array of those positions
+- `'all'`

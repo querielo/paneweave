@@ -88,7 +88,7 @@ function cleanupDom(dom) {
   delete globalThis.IS_REACT_ACT_ENVIRONMENT
 }
 
-function renderLayout({ initialLayout, panelDefinitions }) {
+function renderLayout({ initialLayout, panelDefinitions, cornerHandles, cornerHandleIcon, cornerHandleIcons }) {
   const store = createLayoutStore({ initialLayout })
   const dom = installDom()
   const container = document.createElement('div')
@@ -101,6 +101,9 @@ function renderLayout({ initialLayout, panelDefinitions }) {
         store,
         panelDefinitions,
         panelContext: {},
+        cornerHandles,
+        cornerHandleIcon,
+        cornerHandleIcons,
       }),
     )
   })
@@ -275,6 +278,79 @@ test('layout renders area header controls and panel content', () => {
     assert.ok(corner)
     assert.equal(section.getAttribute('data-panel-id'), 'left')
     assert.match(rendered.container.textContent ?? '', /Left/)
+  } finally {
+    rendered.cleanup()
+  }
+})
+
+test('layout can render corner controls in all 4 corners', () => {
+  const rendered = renderLayout({
+    initialLayout: {
+      type: 'leaf',
+      id: 'single-pane',
+      panelId: 'left',
+    },
+    panelDefinitions,
+    cornerHandles: 'all',
+  })
+
+  try {
+    const corners = rendered.container.querySelectorAll('.paneweave-layout-corner-handle')
+    assert.equal(corners.length, 4)
+
+    const positions = Array.from(corners).map((node) => node.getAttribute('data-corner-position'))
+    assert.deepEqual(positions.sort(), ['bottom-left', 'bottom-right', 'top-left', 'top-right'])
+  } finally {
+    rendered.cleanup()
+  }
+})
+
+test('layout supports custom corner handle icon renderer', () => {
+  const rendered = renderLayout({
+    initialLayout: {
+      type: 'leaf',
+      id: 'single-pane',
+      panelId: 'left',
+    },
+    panelDefinitions,
+    cornerHandles: ['top-left', 'bottom-right'],
+    cornerHandleIcon: (position) => React.createElement('span', { 'data-test-corner-icon': position }, position === 'top-left' ? 'A' : 'B'),
+  })
+
+  try {
+    const icons = rendered.container.querySelectorAll('[data-test-corner-icon]')
+    assert.equal(icons.length, 2)
+    assert.equal(icons[0].textContent, 'A')
+    assert.equal(icons[1].textContent, 'B')
+  } finally {
+    rendered.cleanup()
+  }
+})
+
+test('layout supports different icons per corner with icon map', () => {
+  const rendered = renderLayout({
+    initialLayout: {
+      type: 'leaf',
+      id: 'single-pane',
+      panelId: 'left',
+    },
+    panelDefinitions,
+    cornerHandles: ['top-left', 'top-right', 'bottom-left', 'bottom-right'],
+    cornerHandleIcons: {
+      'top-left': React.createElement('span', { 'data-test-corner-icon': 'top-left' }, 'TL'),
+      'top-right': React.createElement('span', { 'data-test-corner-icon': 'top-right' }, 'TR'),
+      'bottom-left': React.createElement('span', { 'data-test-corner-icon': 'bottom-left' }, 'BL'),
+      'bottom-right': React.createElement('span', { 'data-test-corner-icon': 'bottom-right' }, 'BR'),
+    },
+  })
+
+  try {
+    const icons = rendered.container.querySelectorAll('[data-test-corner-icon]')
+    assert.equal(icons.length, 4)
+    assert.deepEqual(
+      Array.from(icons).map((node) => node.textContent).sort(),
+      ['BL', 'BR', 'TL', 'TR'],
+    )
   } finally {
     rendered.cleanup()
   }

@@ -153,6 +153,9 @@
 
 /* ── Corner drag handle ──────────────────────────────────────────────────── */
 .paneweave-layout-corner-handle {
+  position: absolute;
+  display: grid;
+  place-items: center;
   width: var(--pw-corner-size);
   height: var(--pw-corner-size);
   flex-shrink: 0;
@@ -167,10 +170,40 @@
   );
   opacity: 0.4;
   transition: opacity 100ms ease;
+  z-index: 12;
 }
 
 .paneweave-layout-corner-handle:hover {
   opacity: 1;
+}
+
+.paneweave-layout-corner-handle.is-top-left {
+  top: 4px;
+  left: 4px;
+}
+
+.paneweave-layout-corner-handle.is-top-right {
+  top: 4px;
+  right: 4px;
+}
+
+.paneweave-layout-corner-handle.is-bottom-left {
+  bottom: 4px;
+  left: 4px;
+}
+
+.paneweave-layout-corner-handle.is-bottom-right {
+  bottom: 4px;
+  right: 4px;
+}
+
+.paneweave-layout-corner-handle[data-has-icon="true"] {
+  background: color-mix(in srgb, var(--pw-accent) 20%, var(--pw-panel-bg-alt));
+  color: var(--pw-accent);
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 700;
+  opacity: 0.7;
 }
 
 /* ── Drop overlay ────────────────────────────────────────────────────────── */

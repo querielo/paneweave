@@ -12,13 +12,18 @@ export type {
 export {
   createLayoutStore,
   createStateCreator,
+  findBottomResizeSplit,
   findFirstLeafByPanelId,
+  findLeftResizeSplit,
   findRightResizeSplit,
   findSiblingId,
   findSplitNode,
   findTopResizeSplit,
 } from './store.js'
 export type {
+  CornerHandleIconMap,
+  CornerHandlePosition,
+  CornerHandlePositionConfig,
   LayoutLeaf,
   LayoutNode,
   LayoutPersistenceOptions,

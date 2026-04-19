@@ -3,6 +3,15 @@ import type { ReactNode } from 'react'
 /** Direction of a split: `'horizontal'` stacks panels top/bottom, `'vertical'` places them left/right. */
 export type SplitDirection = 'horizontal' | 'vertical'
 
+/** Supported corner positions for rendering corner-handle controls. */
+export type CornerHandlePosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
+
+/** Config shape for choosing where corner-handle controls render. */
+export type CornerHandlePositionConfig = CornerHandlePosition | readonly CornerHandlePosition[] | 'all'
+
+/** Optional icon map for assigning different corner-handle icons per corner. */
+export type CornerHandleIconMap = Partial<Record<CornerHandlePosition, ReactNode>>
+
 /** A leaf node in the layout tree — occupies a single panel area. */
 export interface LayoutLeaf<TPanelId extends string = string> {
   type: 'leaf'

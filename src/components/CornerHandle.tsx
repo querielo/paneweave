@@ -1,9 +1,24 @@
 import { useCallback } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
+import type { ReactNode } from 'react'
 import type { PaneweaveDomClassNames } from '../domClassNames.js'
-import { findRightResizeSplit, findSplitNode, findTopResizeSplit, type LayoutStore } from '../store.js'
-import type { SplitDirection } from '../types.js'
+import {
+  findBottomResizeSplit,
+  findLeftResizeSplit,
+  findRightResizeSplit,
+  findSplitNode,
+  findTopResizeSplit,
+  type LayoutStore,
+} from '../store.js'
+import type { CornerHandlePosition } from '../types.js'
 import { MIN_CREATED_AREA_PX, MIN_DRAG } from '../layoutConstants.js'
+
+const CORNER_POSITION_CLASS: Record<CornerHandlePosition, string> = {
+  'top-left': 'is-top-left',
+  'top-right': 'is-top-right',
+  'bottom-left': 'is-bottom-left',
+  'bottom-right': 'is-bottom-right',
+}
 
 /**
  * A small drag handle in the header of each panel area.
@@ -15,10 +30,14 @@ export function CornerHandle<TPanelId extends string>({
   areaId,
   store,
   domClassNames,
+  position,
+  icon,
 }: {
   areaId: string
   store: LayoutStore<TPanelId>
   domClassNames: PaneweaveDomClassNames
+  position: CornerHandlePosition
+  icon?: ReactNode
 }) {
   const splitArea = store((state) => state.splitArea)
   const removeArea = store((state) => state.removeArea)
@@ -37,19 +56,30 @@ export function CornerHandle<TPanelId extends string>({
       const areaRect = areaElement.getBoundingClientRect()
       const startX = event.clientX
       const startY = event.clientY
-      const resizeSplitId = findRightResizeSplit(layout, areaId)
-      const topResizeSplitId = findTopResizeSplit(layout, areaId)
+      const horizontalSign = position.endsWith('right') ? -1 : 1
+      const verticalSign = position.startsWith('top') ? 1 : -1
+      const outwardHorizontalSign = -horizontalSign
+      const outwardVerticalSign = -verticalSign
+      const resizeHorizontalSplitId =
+        outwardHorizontalSign > 0
+          ? findRightResizeSplit(layout, areaId)
+          : findLeftResizeSplit(layout, areaId)
+      const resizeVerticalSplitId =
+        outwardVerticalSign > 0
+          ? findBottomResizeSplit(layout, areaId)
+          : findTopResizeSplit(layout, areaId)
       let preview:
         | {
             splitId: string
             newAreaId: string
-            direction: SplitDirection
+            axis: 'horizontal' | 'vertical'
+            insertBefore: boolean
           }
         | null = null
-      let resizingRight = false
-      let resizingTop = false
-      let rightResizeRect: DOMRect | null = null
-      let topResizeRect: DOMRect | null = null
+      let resizingHorizontal = false
+      let resizingVertical = false
+      let horizontalResizeRect: DOMRect | null = null
+      let verticalResizeRect: DOMRect | null = null
 
       const cleanup = () => {
         window.removeEventListener('pointermove', onMove)
@@ -61,49 +91,60 @@ export function CornerHandle<TPanelId extends string>({
         const dx = moveEvent.clientX - startX
         const dy = moveEvent.clientY - startY
 
-        if (!preview && !resizingRight && !resizingTop) {
-          const resizeIntent = dx > MIN_DRAG && Math.abs(dx) >= Math.abs(dy)
-          const topResizeIntent = dy < -MIN_DRAG && Math.abs(dy) > Math.abs(dx)
-          const horizontalIntent = dx < -MIN_DRAG && Math.abs(dx) >= Math.abs(dy)
-          const verticalIntent = dy > MIN_DRAG && Math.abs(dy) > Math.abs(dx)
+        if (!preview && !resizingHorizontal && !resizingVertical) {
+          const horizontalDominant = Math.abs(dx) >= Math.abs(dy)
+          const horizontalInwardIntent = horizontalDominant && dx * horizontalSign > MIN_DRAG
+          const verticalInwardIntent = !horizontalDominant && dy * verticalSign > MIN_DRAG
+          const horizontalOutwardIntent = horizontalDominant && dx * outwardHorizontalSign > MIN_DRAG
+          const verticalOutwardIntent = !horizontalDominant && dy * outwardVerticalSign > MIN_DRAG
 
-          if (!resizeIntent && !topResizeIntent && !horizontalIntent && !verticalIntent) {
+          if (!horizontalInwardIntent && !verticalInwardIntent && !horizontalOutwardIntent && !verticalOutwardIntent) {
             return
           }
 
-          if (resizeIntent && resizeSplitId) {
-            const resizeHandle = document.querySelector<HTMLElement>(`[data-split-id="${resizeSplitId}"]`)
+          if (horizontalOutwardIntent && resizeHorizontalSplitId) {
+            const resizeHandle = document.querySelector<HTMLElement>(`[data-split-id="${resizeHorizontalSplitId}"]`)
             const splitContainer = resizeHandle?.closest(domClassNames.splitSelector) as HTMLElement | null
             if (splitContainer) {
-              rightResizeRect = splitContainer.getBoundingClientRect()
-              resizingRight = true
+              horizontalResizeRect = splitContainer.getBoundingClientRect()
+              resizingHorizontal = true
               document.body.style.cursor = 'col-resize'
             }
           }
 
-          if (topResizeIntent && topResizeSplitId) {
-            const resizeHandle = document.querySelector<HTMLElement>(`[data-split-id="${topResizeSplitId}"]`)
+          if (verticalOutwardIntent && resizeVerticalSplitId) {
+            const resizeHandle = document.querySelector<HTMLElement>(`[data-split-id="${resizeVerticalSplitId}"]`)
             const splitContainer = resizeHandle?.closest(domClassNames.splitSelector) as HTMLElement | null
             if (splitContainer) {
-              topResizeRect = splitContainer.getBoundingClientRect()
-              resizingTop = true
+              verticalResizeRect = splitContainer.getBoundingClientRect()
+              resizingVertical = true
               document.body.style.cursor = 'row-resize'
             }
           }
 
-          if (resizingRight || resizingTop) {
+          if (resizingHorizontal || resizingVertical) {
             return
           }
 
-          if (horizontalIntent) {
-            const result = splitArea(areaId, 'vertical', false, 1)
+          if (horizontalInwardIntent) {
+            const insertBefore = position.endsWith('left')
+            const result = splitArea(areaId, 'vertical', insertBefore, insertBefore ? 0 : 1)
             if (result) {
-              preview = { ...result, direction: 'vertical' }
+              preview = {
+                ...result,
+                axis: 'horizontal',
+                insertBefore,
+              }
             }
           } else {
-            const result = splitArea(areaId, 'horizontal', true, 0)
+            const insertBefore = position.startsWith('top')
+            const result = splitArea(areaId, 'horizontal', insertBefore, insertBefore ? 0 : 1)
             if (result) {
-              preview = { ...result, direction: 'horizontal' }
+              preview = {
+                ...result,
+                axis: 'vertical',
+                insertBefore,
+              }
             }
           }
 
@@ -112,21 +153,21 @@ export function CornerHandle<TPanelId extends string>({
           }
         }
 
-        if (resizingRight && rightResizeRect && resizeSplitId) {
-          rightResizeRect =
-            (document.querySelector<HTMLElement>(`[data-split-id="${resizeSplitId}"]`)?.closest(domClassNames.splitSelector) as HTMLElement | null)?.getBoundingClientRect() ?? rightResizeRect
-          const total = Math.max(rightResizeRect.width, 1)
-          const ratio = (moveEvent.clientX - rightResizeRect.left) / total
-          store.getState().resizeSplit(resizeSplitId, ratio)
+        if (resizingHorizontal && horizontalResizeRect && resizeHorizontalSplitId) {
+          horizontalResizeRect =
+            (document.querySelector<HTMLElement>(`[data-split-id="${resizeHorizontalSplitId}"]`)?.closest(domClassNames.splitSelector) as HTMLElement | null)?.getBoundingClientRect() ?? horizontalResizeRect
+          const total = Math.max(horizontalResizeRect.width, 1)
+          const ratio = (moveEvent.clientX - horizontalResizeRect.left) / total
+          store.getState().resizeSplit(resizeHorizontalSplitId, ratio)
           return
         }
 
-        if (resizingTop && topResizeRect && topResizeSplitId) {
-          topResizeRect =
-            (document.querySelector<HTMLElement>(`[data-split-id="${topResizeSplitId}"]`)?.closest(domClassNames.splitSelector) as HTMLElement | null)?.getBoundingClientRect() ?? topResizeRect
-          const total = Math.max(topResizeRect.height, 1)
-          const ratio = (moveEvent.clientY - topResizeRect.top) / total
-          store.getState().resizeSplit(topResizeSplitId, ratio)
+        if (resizingVertical && verticalResizeRect && resizeVerticalSplitId) {
+          verticalResizeRect =
+            (document.querySelector<HTMLElement>(`[data-split-id="${resizeVerticalSplitId}"]`)?.closest(domClassNames.splitSelector) as HTMLElement | null)?.getBoundingClientRect() ?? verticalResizeRect
+          const total = Math.max(verticalResizeRect.height, 1)
+          const ratio = (moveEvent.clientY - verticalResizeRect.top) / total
+          store.getState().resizeSplit(resizeVerticalSplitId, ratio)
           return
         }
 
@@ -134,24 +175,30 @@ export function CornerHandle<TPanelId extends string>({
           return
         }
 
-        if (preview.direction === 'vertical') {
-          const newAreaWidth = Math.max(0, Math.min(areaRect.width, -dx))
-          const ratio = 1 - newAreaWidth / Math.max(areaRect.width, 1)
+        if (preview.axis === 'horizontal') {
+          const signedDx = dx * horizontalSign
+          const newAreaWidth = Math.max(0, Math.min(areaRect.width, signedDx))
+          const ratio = preview.insertBefore
+            ? newAreaWidth / Math.max(areaRect.width, 1)
+            : 1 - newAreaWidth / Math.max(areaRect.width, 1)
           store.getState().resizeSplit(preview.splitId, ratio)
           return
         }
 
-        const newAreaHeight = Math.max(0, Math.min(areaRect.height, dy))
-        const ratio = newAreaHeight / Math.max(areaRect.height, 1)
+        const signedDy = dy * verticalSign
+        const newAreaHeight = Math.max(0, Math.min(areaRect.height, signedDy))
+        const ratio = preview.insertBefore
+          ? newAreaHeight / Math.max(areaRect.height, 1)
+          : 1 - newAreaHeight / Math.max(areaRect.height, 1)
         store.getState().resizeSplit(preview.splitId, ratio)
       }
 
       const onUp = (upEvent: PointerEvent) => {
         cleanup()
 
-        if (resizingRight && resizeSplitId) {
-          const split = findSplitNode(store.getState().layout, resizeSplitId)
-          const rect = (document.querySelector<HTMLElement>(`[data-split-id="${resizeSplitId}"]`)?.closest(domClassNames.splitSelector) as HTMLElement | null)?.getBoundingClientRect()
+        if (resizingHorizontal && resizeHorizontalSplitId) {
+          const split = findSplitNode(store.getState().layout, resizeHorizontalSplitId)
+          const rect = (document.querySelector<HTMLElement>(`[data-split-id="${resizeHorizontalSplitId}"]`)?.closest(domClassNames.splitSelector) as HTMLElement | null)?.getBoundingClientRect()
           if (split && rect) {
             const ratio = split.ratio
             const firstPixels = ratio * rect.width
@@ -165,9 +212,9 @@ export function CornerHandle<TPanelId extends string>({
           return
         }
 
-        if (resizingTop && topResizeSplitId) {
-          const split = findSplitNode(store.getState().layout, topResizeSplitId)
-          const rect = (document.querySelector<HTMLElement>(`[data-split-id="${topResizeSplitId}"]`)?.closest(domClassNames.splitSelector) as HTMLElement | null)?.getBoundingClientRect()
+        if (resizingVertical && resizeVerticalSplitId) {
+          const split = findSplitNode(store.getState().layout, resizeVerticalSplitId)
+          const rect = (document.querySelector<HTMLElement>(`[data-split-id="${resizeVerticalSplitId}"]`)?.closest(domClassNames.splitSelector) as HTMLElement | null)?.getBoundingClientRect()
           if (split && rect) {
             const ratio = split.ratio
             const firstPixels = ratio * rect.height
@@ -185,15 +232,15 @@ export function CornerHandle<TPanelId extends string>({
           return
         }
 
-        if (preview.direction === 'vertical') {
-          const finalWidth = Math.max(0, Math.min(areaRect.width, -(upEvent.clientX - startX)))
+        if (preview.axis === 'horizontal') {
+          const finalWidth = Math.max(0, Math.min(areaRect.width, (upEvent.clientX - startX) * horizontalSign))
           if (finalWidth < MIN_CREATED_AREA_PX) {
             removeArea(preview.newAreaId)
           }
           return
         }
 
-        const finalHeight = Math.max(0, Math.min(areaRect.height, upEvent.clientY - startY))
+        const finalHeight = Math.max(0, Math.min(areaRect.height, (upEvent.clientY - startY) * verticalSign))
         if (finalHeight < MIN_CREATED_AREA_PX) {
           removeArea(preview.newAreaId)
         }
@@ -202,8 +249,14 @@ export function CornerHandle<TPanelId extends string>({
       window.addEventListener('pointermove', onMove)
       window.addEventListener('pointerup', onUp)
     },
-    [areaId, domClassNames.splitSelector, layout, removeArea, splitArea, store],
+    [areaId, domClassNames.splitSelector, layout, position, removeArea, splitArea, store],
   )
 
-  return <div className={domClassNames.cornerHandleClassName} onPointerDown={onPointerDown} />
+  const className = `${domClassNames.cornerHandleClassName} ${CORNER_POSITION_CLASS[position]}`
+
+  return (
+    <div className={className} data-corner-position={position} data-has-icon={icon ? 'true' : 'false'} onPointerDown={onPointerDown}>
+      {icon}
+    </div>
+  )
 }
