@@ -3,6 +3,7 @@ import {
   type LayoutNode,
   type PanelDefinition,
 } from 'paneweave'
+import { memo } from 'react'
 import 'paneweave/styles.css'
 import ReactMarkdown from 'react-markdown'
 import rehypeRaw from 'rehype-raw'
@@ -21,6 +22,16 @@ type PanelId =
 type AppContext = {
   documentName: string
 }
+
+const markdownRehypePlugins = [rehypeRaw]
+
+const MarkdownPanel = memo(function MarkdownPanel({ content }: { content: string }) {
+  return (
+    <div className="panel-content panel-markdown">
+      <ReactMarkdown rehypePlugins={markdownRehypePlugins}>{content}</ReactMarkdown>
+    </div>
+  )
+})
 
 const initialLayout: LayoutNode<PanelId> = {
   type: 'split',
@@ -99,20 +110,12 @@ const panelDefinitions: readonly PanelDefinition<PanelId, AppContext>[] = [
   {
     id: 'documentation',
     label: 'Documentation',
-    render: () => (
-      <div className="panel-content panel-markdown">
-        <ReactMarkdown rehypePlugins={[rehypeRaw]}>{readmeMarkdown}</ReactMarkdown>
-      </div>
-    ),
+    render: () => <MarkdownPanel content={readmeMarkdown} />,
   },
   {
     id: 'license',
     label: 'License',
-    render: () => (
-      <div className="panel-content panel-markdown">
-        <ReactMarkdown rehypePlugins={[rehypeRaw]}>{licenseMarkdown}</ReactMarkdown>
-      </div>
-    ),
+    render: () => <MarkdownPanel content={licenseMarkdown} />,
   },
 ]
 

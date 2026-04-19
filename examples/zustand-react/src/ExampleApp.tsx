@@ -3,6 +3,7 @@ import {
   type LayoutNode,
   type PanelDefinition,
 } from 'paneweave'
+import { memo } from 'react'
 import ReactMarkdown from 'react-markdown'
 import rehypeRaw from 'rehype-raw'
 import { createLayoutStore } from './zustand'
@@ -45,6 +46,15 @@ const consoleLogs = [
 ]
 
 const sampleSeries = [18, 24, 22, 30, 27, 35, 40, 37, 46, 51, 49, 56]
+const markdownRehypePlugins = [rehypeRaw]
+
+const MarkdownPanel = memo(function MarkdownPanel({ content }: { content: string }) {
+  return (
+    <div className="panel-content panel-markdown">
+      <ReactMarkdown rehypePlugins={markdownRehypePlugins}>{content}</ReactMarkdown>
+    </div>
+  )
+})
 
 function MiniPlot({ values }: { values: number[] }) {
   const width = 220
@@ -239,20 +249,12 @@ const panelDefinitions: readonly PanelDefinition<PanelId, AppContext>[] = [
   {
     id: 'documentation',
     label: 'Documentation',
-    render: () => (
-      <div className="panel-content panel-markdown">
-        <ReactMarkdown rehypePlugins={[rehypeRaw]}>{readmeMarkdown}</ReactMarkdown>
-      </div>
-    ),
+    render: () => <MarkdownPanel content={readmeMarkdown} />,
   },
   {
     id: 'license',
     label: 'License',
-    render: () => (
-      <div className="panel-content panel-markdown">
-        <ReactMarkdown rehypePlugins={[rehypeRaw]}>{licenseMarkdown}</ReactMarkdown>
-      </div>
-    ),
+    render: () => <MarkdownPanel content={licenseMarkdown} />,
   },
 ]
 
